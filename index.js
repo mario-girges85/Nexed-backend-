@@ -5,6 +5,16 @@ const { Sequelize } = require("sequelize");
 const sequelize = require("./util/db");
 const app = require("./app");
 PORT = process.env.PORT;
+
+// app.use(
+//   cors({
+//     origin: true,
+//     credentials: true,
+//     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+//     allowedHeaders: ["Content-Type", "Authorization"],
+//   }),
+// );
+
 // Start the server locally, but export the app for Vercel.
 try {
   sequelize
