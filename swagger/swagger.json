@@ -9,6 +9,10 @@
     {
       "local": "https://locallhost:3000",
       "description": "Local development (replace the port if PORT is configured differently)"
+    },
+    {
+      "production": "https://api.nexed.com",
+      "description": "Production development (replace the port if PORT is configured differently)"
     }
   ],
   "tags": [
@@ -175,9 +179,60 @@
     "/user/all-users": {
       "get": {
         "tags": ["Users"],
-        "summary": "Fetch all users",
-        "description": "Returns every user record. The current implementation serializes all model fields, including the stored password hash.",
+        "summary": "Fetch users with server-side pagination",
+        "description": "Returns one page of user records. Defaults to page 1 with 10 users; limit is capped at 100. Sorting defaults to id ascending. Supported sortBy fields: id, name, email, national_id, phonenumber, birth_day, birth_month, birth_year, address, gender, role.",
         "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "description": "1-based page number (default: 1)",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Users per page (default: 10, maximum: 100)",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "description": "Field to sort by (default: id)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "id",
+                "name",
+                "email",
+                "national_id",
+                "phonenumber",
+                "birth_day",
+                "birth_month",
+                "birth_year",
+                "address",
+                "gender",
+                "role"
+              ],
+              "default": "id"
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "description": "Sort direction (default: asc)",
+            "schema": {
+              "type": "string",
+              "enum": ["asc", "desc"],
+              "default": "asc"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Users fetched successfully",
@@ -201,6 +256,14 @@
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/MessageResponse" },
                 "example": { "message": "Forbidden" }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid pagination parameters",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
               }
             }
           }
@@ -632,12 +695,35 @@
       },
       "UsersResponse": {
         "type": "object",
-        "required": ["message", "userData"],
+        "required": ["message", "userData", "pagination"],
         "properties": {
           "message": { "type": "string" },
           "userData": {
             "type": "array",
             "items": { "$ref": "#/components/schemas/UserWithPasswordHash" }
+          },
+          "pagination": {
+            "type": "object",
+            "required": [
+              "page",
+              "limit",
+              "totalUsers",
+              "totalPages",
+              "sortBy",
+              "sortOrder"
+            ],
+            "properties": {
+              "page": { "type": "integer", "example": 1 },
+              "limit": { "type": "integer", "example": 10 },
+              "totalUsers": { "type": "integer", "example": 42 },
+              "totalPages": { "type": "integer", "example": 5 },
+              "sortBy": { "type": "string", "example": "name" },
+              "sortOrder": {
+                "type": "string",
+                "enum": ["asc", "desc"],
+                "example": "asc"
+              }
+            }
           }
         }
       },
