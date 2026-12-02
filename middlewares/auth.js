@@ -125,6 +125,11 @@ module.exports.refresh = async (req, res) => {
   }
 };
 
+module.exports.logout = async (req, res) => {
+  clearRefreshCookie(res);
+  return res.status(200).json({ message: "Logout successful" });
+};
+
 module.exports.verifytoken = async (req, res, next) => {
   const authHeader = req.get("authorization");
   if (typeof authHeader !== "string" || !/^Bearer\s+/i.test(authHeader)) {

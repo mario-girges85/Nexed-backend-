@@ -276,6 +276,31 @@
         }
       }
     },
+    "/user/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log out",
+        "description": "Clears the refresh_token cookie from the client.",
+        "security": [{ "RefreshCookie": [] }],
+        "responses": {
+          "200": {
+            "description": "Logout successful; refresh cookie is cleared",
+            "headers": {
+              "Set-Cookie": {
+                "description": "Expires the refresh_token cookie",
+                "schema": { "type": "string" }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "Logout successful" }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/me": {
       "get": {
         "tags": ["Users"],
