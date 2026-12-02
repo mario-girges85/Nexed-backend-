@@ -11,7 +11,7 @@
       "description": "Local development (replace the port if PORT is configured differently)"
     },
     {
-      "production": "https://api.nexed.com",
+      "production": "http://nexed-backend-six.vercel.app",
       "description": "Production development (replace the port if PORT is configured differently)"
     }
   ],
