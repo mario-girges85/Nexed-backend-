@@ -177,3 +177,9 @@ module.exports.verifytoken = async (req, res, next) => {
 // in verify token : |
 // the access token must be sent in headers (authHeader)
 // if token valid it send the user id and role in the req to next endpoint
+module.exports.verifyAdmin = async (req, res, next) => {
+  if (req.role !== "admin") {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+  return next();
+};

@@ -7,10 +7,6 @@
   },
   "servers": [
     {
-      "production": "https://nexed-backend-six.vercel.app",
-      "description": "production URL"
-    },
-    {
       "local": "https://locallhost:3000",
       "description": "Local development (replace the port if PORT is configured differently)"
     }
@@ -181,12 +177,30 @@
         "tags": ["Users"],
         "summary": "Fetch all users",
         "description": "Returns every user record. The current implementation serializes all model fields, including the stored password hash.",
+        "security": [{ "BearerAuth": [] }],
         "responses": {
           "200": {
             "description": "Users fetched successfully",
             "content": {
               "application/json": {
                 "schema": { "$ref": "#/components/schemas/UsersResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "Forbidden" }
               }
             }
           }
@@ -475,7 +489,11 @@
             "nullable": true,
             "example": 8
           },
-          "birth_year": { "type": "integer", "nullable": true, "example": 2002 },
+          "birth_year": {
+            "type": "integer",
+            "nullable": true,
+            "example": 2002
+          },
           "address": { "type": "string", "nullable": true, "example": "Cairo" },
           "gender": { "type": "string", "nullable": true, "example": "male" },
           "profil_image": {
