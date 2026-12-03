@@ -12,10 +12,10 @@ const sequelize = new Sequelize(
     port: Number(process.env.DB_PORT || 4000),
     dialect: "mysql",
     dialectOptions: {
-      // ssl: {
-      //   minVersion: "TLSv1.2",
-      //   rejectUnauthorized: true,
-      // },
+      ssl: {
+        minVersion: "TLSv1.2",
+        rejectUnauthorized: true,
+      },
     },
     dialectModule: mysql2,
     logging: false,
