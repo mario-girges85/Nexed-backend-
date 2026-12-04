@@ -26,4 +26,18 @@ User.belongsTo(Major, { foreignKey: "majorId", as: "major" });
 Major.hasMany(Course, { foreignKey: "majorId", as: "courses" });
 Course.belongsTo(Major, { foreignKey: "majorId", as: "major" });
 
+// A course can require several other courses before enrollment.
+Course.belongsToMany(Course, {
+  through: "CoursePrerequisites",
+  as: "prerequisites",
+  foreignKey: "courseId",
+  otherKey: "prerequisiteId",
+});
+Course.belongsToMany(Course, {
+  through: "CoursePrerequisites",
+  as: "requiredFor",
+  foreignKey: "prerequisiteId",
+  otherKey: "courseId",
+});
+
 module.exports = { User, Course, Major };

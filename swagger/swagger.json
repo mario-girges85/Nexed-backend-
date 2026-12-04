@@ -20,6 +20,7 @@
     { "name": "Users", "description": "User registration and lookup" },
     { "name": "Authentication", "description": "Login and token refresh" },
     { "name": "Majors", "description": "Create, list, update, and delete academic majors" },
+    { "name": "Courses", "description": "Create, list, update, and delete courses with majors and prerequisites" },
     {
       "name": "Initialization",
       "description": "Bulk user templates and imports"
@@ -481,6 +482,42 @@
         }
       }
     },
+    "/course/new-course": {
+      "post": {
+        "tags": ["Courses"],
+        "summary": "Create a course with a major and optional prerequisite courses",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseCreateRequest" } } } },
+        "responses": {
+          "201": { "description": "Course created successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } },
+          "400": { "description": "Invalid course fields or relationship IDs", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "404": { "description": "Major or prerequisite course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/course": {
+      "get": {
+        "tags": ["Courses"], "summary": "List courses", "security": [{ "BearerAuth": [] }],
+        "responses": { "200": { "description": "Courses fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CoursesResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+      }
+    },
+    "/course/{id}": {
+      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+      "get": {
+        "tags": ["Courses"], "summary": "Get a course", "security": [{ "BearerAuth": [] }],
+        "responses": { "200": { "description": "Course fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } }, "404": { "description": "Course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+      },
+      "patch": {
+        "tags": ["Courses"], "summary": "Update a course or replace its prerequisite list", "security": [{ "BearerAuth": [] }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseUpdateRequest" } } } },
+        "responses": { "200": { "description": "Course updated successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } }, "400": { "description": "Invalid update", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "404": { "description": "Course, major, or prerequisite not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+      },
+      "delete": {
+        "tags": ["Courses"], "summary": "Delete a course", "security": [{ "BearerAuth": [] }],
+        "responses": { "200": { "description": "Course deleted successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "404": { "description": "Course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+      }
+    },
     "/user/me": {
       "get": {
         "tags": ["Users"],
@@ -617,6 +654,47 @@
         }
       },
       "MajorType": { "type": "string", "enum": ["mainstream", "credit"] },
+      "Course": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer", "example": 10 },
+          "name": { "type": "string", "example": "Data Structures" },
+          "hours": { "type": "integer", "example": 3 },
+          "hours_required": { "type": "integer", "example": 30 },
+          "majorId": { "type": "integer", "example": 1 },
+          "major": { "$ref": "#/components/schemas/Major" },
+          "prerequisites": { "type": "array", "items": { "$ref": "#/components/schemas/CourseSummary" } }
+        }
+      },
+      "CourseSummary": {
+        "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }
+      },
+      "CourseCreateRequest": {
+        "type": "object", "required": ["name", "hours", "hours_required", "majorId"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "example": "Data Structures" },
+          "hours": { "type": "integer", "minimum": 0, "example": 3 },
+          "hours_required": { "type": "integer", "minimum": 0, "example": 30 },
+          "majorId": { "type": "integer", "minimum": 1, "example": 1 },
+          "prerequisiteIds": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 }, "example": [2, 3] }
+        }
+      },
+      "CourseUpdateRequest": {
+        "type": "object", "minProperties": 1, "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1 }, "hours": { "type": "integer", "minimum": 0 },
+          "hours_required": { "type": "integer", "minimum": 0 }, "majorId": { "type": "integer", "minimum": 1 },
+          "prerequisiteIds": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } }
+        }
+      },
+      "CourseMutationResponse": {
+        "type": "object", "required": ["message", "courseData"],
+        "properties": { "message": { "type": "string" }, "courseData": { "$ref": "#/components/schemas/Course" } }
+      },
+      "CoursesResponse": {
+        "type": "object", "required": ["message", "courseData"],
+        "properties": { "message": { "type": "string" }, "courseData": { "type": "array", "items": { "$ref": "#/components/schemas/Course" } } }
+      },
       "Major": {
         "type": "object",
         "required": ["id", "name", "type"],

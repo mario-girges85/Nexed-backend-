@@ -7,6 +7,7 @@ const testRoutes = require("./routes/test.route");
 const userRoutes = require("./routes/user.route");
 const initRoutes = require("./routes/initialization.route.js");
 const majorRoutes = require("./routes/major.route");
+const courseRoutes = require("./routes/course.route");
 // const { readfile } = require("./util/excel.js");
 const app = express();
 app.use(
@@ -37,6 +38,7 @@ app.use("/test", testRoutes);
 app.use("/user", userRoutes);
 app.use("/init", initRoutes);
 app.use("/major", majorRoutes);
+app.use("/course", courseRoutes);
 
 //test reading excel file
 // const file = "./testfile.xlsx";

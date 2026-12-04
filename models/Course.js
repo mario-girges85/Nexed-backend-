@@ -20,6 +20,10 @@ const Course = sequelize.define("Course", {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
+  majorId: {
+    type: DataTypes.INTEGER,
+    allowNull: false,
+  },
 });
 
 module.exports = Course;
