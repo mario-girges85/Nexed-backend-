@@ -7,7 +7,7 @@ const REFRESH_TOKEN_TTL = "30d";
 const REFRESH_COOKIE_OPTIONS = {
   httpOnly: true,
   secure: process.env.NODE_ENV === "production",
-  sameSite: "strict",
+  sameSite: "none",
   path: "/",
 };
 
