@@ -4,10 +4,12 @@ const jwt = require("jsonwebtoken");
 
 const ACCESS_TOKEN_TTL = "15m";
 const REFRESH_TOKEN_TTL = "30d";
+const IS_PRODUCTION = process.env.NODE_ENV === "production";
 const REFRESH_COOKIE_OPTIONS = {
-  httpOnly: false,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "none",
+  httpOnly: true,
+  secure: IS_PRODUCTION,
+  // SameSite=None requires Secure. Use Lax for local HTTP development.
+  sameSite: IS_PRODUCTION ? "none" : "lax",
   path: "/",
 };
 
