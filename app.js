@@ -6,6 +6,7 @@ const swaggerDocument = require("./swagger/swagger.json");
 const testRoutes = require("./routes/test.route");
 const userRoutes = require("./routes/user.route");
 const initRoutes = require("./routes/initialization.route.js");
+const majorRoutes = require("./routes/major.route");
 // const { readfile } = require("./util/excel.js");
 const app = express();
 app.use(
@@ -35,6 +36,7 @@ app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use("/test", testRoutes);
 app.use("/user", userRoutes);
 app.use("/init", initRoutes);
+app.use("/major", majorRoutes);
 
 //test reading excel file
 // const file = "./testfile.xlsx";

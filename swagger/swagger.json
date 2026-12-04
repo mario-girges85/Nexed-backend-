@@ -19,6 +19,7 @@
     { "name": "Health", "description": "Service health check" },
     { "name": "Users", "description": "User registration and lookup" },
     { "name": "Authentication", "description": "Login and token refresh" },
+    { "name": "Majors", "description": "Create, list, update, and delete academic majors" },
     {
       "name": "Initialization",
       "description": "Bulk user templates and imports"
@@ -117,6 +118,108 @@
               }
             }
           }
+        }
+      }
+    },
+    "/major/new-major": {
+      "post": {
+        "tags": ["Majors"],
+        "summary": "Create a major",
+        "description": "Only administrators and employees can create majors.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MajorCreateRequest" },
+              "example": {
+                "name": "Computer Science",
+                "type": "mainstream",
+                "describtion": "Study of computation and information."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Major created successfully",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } }
+          },
+          "400": {
+            "description": "Missing or invalid major fields",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } }
+          },
+          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/major": {
+      "get": {
+        "tags": ["Majors"],
+        "summary": "List all majors",
+        "description": "Returns majors ordered by ascending ID. Only administrators and employees can access this endpoint.",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Majors fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorsResponse" } } } },
+          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/major/{id}": {
+      "parameters": [
+        { "name": "id", "in": "path", "required": true, "description": "Positive integer major ID", "schema": { "type": "integer", "minimum": 1, "example": 1 } }
+      ],
+      "get": {
+        "tags": ["Majors"],
+        "summary": "Get a major by ID",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Major fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } } },
+          "400": { "description": "ID is not a positive integer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" }, "example": { "message": "Major not found" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "patch": {
+        "tags": ["Majors"],
+        "summary": "Update a major",
+        "description": "Provide one or more fields to update. Unknown fields are rejected.",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/MajorUpdateRequest" },
+              "example": { "name": "Computer Science and AI", "describtion": "Updated description." }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Major updated successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } } },
+          "400": { "description": "ID or update fields are invalid", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      },
+      "delete": {
+        "tags": ["Majors"],
+        "summary": "Delete a major",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Major deleted successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" }, "example": { "message": "Major deleted successfully" } } } },
+          "400": { "description": "ID is not a positive integer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
     },
@@ -511,6 +614,52 @@
             "format": "password",
             "example": "example-password"
           }
+        }
+      },
+      "MajorType": { "type": "string", "enum": ["mainstream", "credit"] },
+      "Major": {
+        "type": "object",
+        "required": ["id", "name", "type"],
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "name": { "type": "string", "example": "Computer Science" },
+          "type": { "$ref": "#/components/schemas/MajorType" },
+          "describtion": { "type": "string", "nullable": true, "example": "Study of computation and information." }
+        }
+      },
+      "MajorCreateRequest": {
+        "type": "object",
+        "required": ["name", "type"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "example": "Computer Science" },
+          "type": { "$ref": "#/components/schemas/MajorType" },
+          "describtion": { "type": "string", "nullable": true, "example": "Study of computation and information." }
+        }
+      },
+      "MajorUpdateRequest": {
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "example": "Computer Science and AI" },
+          "type": { "$ref": "#/components/schemas/MajorType" },
+          "describtion": { "type": "string", "nullable": true, "example": "Updated description." }
+        }
+      },
+      "MajorMutationResponse": {
+        "type": "object",
+        "required": ["message", "majorData"],
+        "properties": {
+          "message": { "type": "string", "example": "Major fetched successfully" },
+          "majorData": { "$ref": "#/components/schemas/Major" }
+        }
+      },
+      "MajorsResponse": {
+        "type": "object",
+        "required": ["message", "majorData"],
+        "properties": {
+          "message": { "type": "string", "example": "Majors fetched successfully" },
+          "majorData": { "type": "array", "items": { "$ref": "#/components/schemas/Major" } }
         }
       },
       "UserRole": {

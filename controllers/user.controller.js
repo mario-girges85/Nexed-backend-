@@ -1,5 +1,5 @@
 const bcrypt = require("bcrypt");
-const User = require("../models/User");
+const { User, Course, Major } = require("../models");
 const jwt = require("jsonwebtoken");
 const { single_user_signup_validator } = require("../validation/validation");
 
@@ -70,7 +70,10 @@ module.exports.get_all_users = async (req, res) => {
   const { count: totalUsers, rows: users } = await User.findAndCountAll({
     limit,
     offset: (page - 1) * limit,
-    order: [[sortBy, sortOrder], ["id", "ASC"]],
+    order: [
+      [sortBy, sortOrder],
+      ["id", "ASC"],
+    ],
   });
   const userData = users.map((user) => user.toJSON());
   res.status(200).json({

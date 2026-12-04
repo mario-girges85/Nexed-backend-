@@ -185,3 +185,10 @@ module.exports.verifyAdmin = async (req, res, next) => {
   }
   return next();
 };
+
+module.exports.verifyAdminOrEmployee = async (req, res, next) => {
+  if (req.role == "admin" || req.role == "employee") {
+    return next();
+  }
+  return res.status(403).json({ message: "Forbidden" });
+};
