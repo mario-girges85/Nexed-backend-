@@ -4,6 +4,7 @@ const express = require("express");
 const { Sequelize } = require("sequelize");
 const sequelize = require("./util/db");
 const app = require("./app");
+const { seedMarioUser } = require("./scripts/seed-mario-user");
 PORT = process.env.PORT;
 
 // app.use(
@@ -19,7 +20,13 @@ PORT = process.env.PORT;
 try {
   sequelize
     .sync({ alter: true, force: false })
-    .then(() => {
+    .then(async () => {
+      const { created, user } = await seedMarioUser();
+      console.log(
+        created
+          ? `Seeded user ${user.email} (id ${user.id}).`
+          : `User ${user.email} already exists; no changes made.`,
+      );
       app.listen(PORT, () => {
         console.log("Database tables are synchronized.");
         console.log(`Server is running on port ${PORT}`);
