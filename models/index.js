@@ -40,4 +40,14 @@ Course.belongsToMany(Course, {
   otherKey: "courseId",
 });
 
+// course and doctor relation
+Course.belongsTo(User, {
+  as: "doctor",
+  foreignKey: "doctorId",
+});
+
+User.hasMany(Course, {
+  as: "doctorCourses",
+  foreignKey: "doctorId",
+});
 module.exports = { User, Course, Major };

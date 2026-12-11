@@ -19,8 +19,15 @@
     { "name": "Health", "description": "Service health check" },
     { "name": "Users", "description": "User registration and lookup" },
     { "name": "Authentication", "description": "Login and token refresh" },
-    { "name": "Majors", "description": "Create, list, update, and delete academic majors" },
-    { "name": "Courses", "description": "Create, list, update, and delete courses with majors and prerequisites" },
+    { "name": "Doctors", "description": "Doctor lookup" },
+    {
+      "name": "Majors",
+      "description": "Create, list, update, and delete academic majors"
+    },
+    {
+      "name": "Courses",
+      "description": "Create, list, update, and delete courses with majors and prerequisites"
+    },
     {
       "name": "Initialization",
       "description": "Bulk user templates and imports"
@@ -144,11 +151,66 @@
         "responses": {
           "201": {
             "description": "Major created successfully",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorMutationResponse"
+                }
+              }
+            }
           },
           "400": {
             "description": "Missing or invalid major fields",
-            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } }
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator or employee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
+      }
+    },
+    "/doctor": {
+      "get": {
+        "tags": ["Doctors"],
+        "summary": "List all doctors",
+        "description": "Returns staff users ordered by ascending ID, without password fields. Only administrators and employees can access this endpoint.",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Doctors fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["message", "doctorData"],
+                  "properties": {
+                    "message": { "type": "string", "example": "Doctors fetched successfully" },
+                    "doctorData": {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/User" }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
           "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
@@ -163,27 +225,92 @@
         "description": "Returns majors ordered by ascending ID. Only administrators and employees can access this endpoint.",
         "security": [{ "BearerAuth": [] }],
         "responses": {
-          "200": { "description": "Majors fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorsResponse" } } } },
-          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "200": {
+            "description": "Majors fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MajorsResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator or employee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
     },
     "/major/{id}": {
       "parameters": [
-        { "name": "id", "in": "path", "required": true, "description": "Positive integer major ID", "schema": { "type": "integer", "minimum": 1, "example": 1 } }
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "description": "Positive integer major ID",
+          "schema": { "type": "integer", "minimum": 1, "example": 1 }
+        }
       ],
       "get": {
         "tags": ["Majors"],
         "summary": "Get a major by ID",
         "security": [{ "BearerAuth": [] }],
         "responses": {
-          "200": { "description": "Major fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } } },
-          "400": { "description": "ID is not a positive integer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" }, "example": { "message": "Major not found" } } } },
+          "200": {
+            "description": "Major fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID is not a positive integer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator or employee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Major not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "Major not found" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       },
@@ -197,16 +324,56 @@
           "content": {
             "application/json": {
               "schema": { "$ref": "#/components/schemas/MajorUpdateRequest" },
-              "example": { "name": "Computer Science and AI", "describtion": "Updated description." }
+              "example": {
+                "name": "Computer Science and AI",
+                "describtion": "Updated description."
+              }
             }
           }
         },
         "responses": {
-          "200": { "description": "Major updated successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MajorMutationResponse" } } } },
-          "400": { "description": "ID or update fields are invalid", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "200": {
+            "description": "Major updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MajorMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ID or update fields are invalid",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator or employee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Major not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       },
@@ -215,11 +382,47 @@
         "summary": "Delete a major",
         "security": [{ "BearerAuth": [] }],
         "responses": {
-          "200": { "description": "Major deleted successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" }, "example": { "message": "Major deleted successfully" } } } },
-          "400": { "description": "ID is not a positive integer", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "401": { "description": "Access token is missing, invalid, or expired", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "403": { "description": "Authenticated user is not an administrator or employee", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "404": { "description": "Major not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "200": {
+            "description": "Major deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" },
+                "example": { "message": "Major deleted successfully" }
+              }
+            }
+          },
+          "400": {
+            "description": "ID is not a positive integer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "401": {
+            "description": "Access token is missing, invalid, or expired",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated user is not an administrator or employee",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Major not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
@@ -487,35 +690,163 @@
         "tags": ["Courses"],
         "summary": "Create a course with a major and optional prerequisite courses",
         "security": [{ "BearerAuth": [] }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseCreateRequest" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CourseCreateRequest" }
+            }
+          }
+        },
         "responses": {
-          "201": { "description": "Course created successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } },
-          "400": { "description": "Invalid course fields or relationship IDs", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
-          "404": { "description": "Major or prerequisite course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } },
+          "201": {
+            "description": "Course created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid course fields or relationship IDs",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Major or prerequisite course not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
           "500": { "$ref": "#/components/responses/ServerError" }
         }
       }
     },
     "/course": {
       "get": {
-        "tags": ["Courses"], "summary": "List courses", "security": [{ "BearerAuth": [] }],
-        "responses": { "200": { "description": "Courses fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CoursesResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+        "tags": ["Courses"],
+        "summary": "List courses",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Courses fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CoursesResponse" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
       }
     },
     "/course/{id}": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "integer", "minimum": 1 }
+        }
+      ],
       "get": {
-        "tags": ["Courses"], "summary": "Get a course", "security": [{ "BearerAuth": [] }],
-        "responses": { "200": { "description": "Course fetched successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } }, "404": { "description": "Course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+        "tags": ["Courses"],
+        "summary": "Get a course",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Course fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseMutationResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Course not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
       },
       "patch": {
-        "tags": ["Courses"], "summary": "Update a course or replace its prerequisite list", "security": [{ "BearerAuth": [] }],
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseUpdateRequest" } } } },
-        "responses": { "200": { "description": "Course updated successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseMutationResponse" } } } }, "400": { "description": "Invalid update", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "404": { "description": "Course, major, or prerequisite not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+        "tags": ["Courses"],
+        "summary": "Update a course or replace its prerequisite list",
+        "security": [{ "BearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CourseUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Course updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CourseMutationResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid update",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Course, major, or prerequisite not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
       },
       "delete": {
-        "tags": ["Courses"], "summary": "Delete a course", "security": [{ "BearerAuth": [] }],
-        "responses": { "200": { "description": "Course deleted successfully", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "404": { "description": "Course not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageResponse" } } } }, "500": { "$ref": "#/components/responses/ServerError" } }
+        "tags": ["Courses"],
+        "summary": "Delete a course",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Course deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "404": {
+            "description": "Course not found",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/MessageResponse" }
+              }
+            }
+          },
+          "500": { "$ref": "#/components/responses/ServerError" }
+        }
       }
     },
     "/user/me": {
@@ -662,38 +993,87 @@
           "hours": { "type": "integer", "example": 3 },
           "hours_required": { "type": "integer", "example": 30 },
           "majorId": { "type": "integer", "example": 1 },
+          "course_code": { "type": "string", "example": "CS101" },
+          "doctorId": { "type": "integer", "nullable": true, "minimum": 1, "example": 5 },
           "major": { "$ref": "#/components/schemas/Major" },
-          "prerequisites": { "type": "array", "items": { "$ref": "#/components/schemas/CourseSummary" } }
+          "doctor": { "$ref": "#/components/schemas/User" },
+          "prerequisites": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/CourseSummary" }
+          }
         }
       },
       "CourseSummary": {
-        "type": "object", "properties": { "id": { "type": "integer" }, "name": { "type": "string" } }
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" }
+        }
       },
       "CourseCreateRequest": {
-        "type": "object", "required": ["name", "hours", "hours_required", "majorId"],
+        "type": "object",
+        "required": [
+          "name",
+          "hours",
+          "hours_required",
+          "majorId",
+          "course_code"
+        ],
         "properties": {
-          "name": { "type": "string", "minLength": 1, "example": "Data Structures" },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Data Structures"
+          },
           "hours": { "type": "integer", "minimum": 0, "example": 3 },
           "hours_required": { "type": "integer", "minimum": 0, "example": 30 },
           "majorId": { "type": "integer", "minimum": 1, "example": 1 },
-          "prerequisiteIds": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 }, "example": [2, 3] }
+          "course_code": { "type": "string", "example": "CS101" },
+          "doctorId": { "type": "integer", "nullable": true, "minimum": 1, "example": 5 },
+          "prerequisiteIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "integer", "minimum": 1 },
+            "example": [2, 3]
+          }
         }
       },
       "CourseUpdateRequest": {
-        "type": "object", "minProperties": 1, "additionalProperties": false,
+        "type": "object",
+        "minProperties": 1,
+        "additionalProperties": false,
         "properties": {
-          "name": { "type": "string", "minLength": 1 }, "hours": { "type": "integer", "minimum": 0 },
-          "hours_required": { "type": "integer", "minimum": 0 }, "majorId": { "type": "integer", "minimum": 1 },
-          "prerequisiteIds": { "type": "array", "uniqueItems": true, "items": { "type": "integer", "minimum": 1 } }
+          "name": { "type": "string", "minLength": 1 },
+          "hours": { "type": "integer", "minimum": 0 },
+          "hours_required": { "type": "integer", "minimum": 0 },
+          "majorId": { "type": "integer", "minimum": 1 },
+          "course_code": { "type": "string", "example": "CS101" },
+          "doctorId": { "type": "integer", "nullable": true, "minimum": 1, "example": 5 },
+          "prerequisiteIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "integer", "minimum": 1 }
+          }
         }
       },
       "CourseMutationResponse": {
-        "type": "object", "required": ["message", "courseData"],
-        "properties": { "message": { "type": "string" }, "courseData": { "$ref": "#/components/schemas/Course" } }
+        "type": "object",
+        "required": ["message", "courseData"],
+        "properties": {
+          "message": { "type": "string" },
+          "courseData": { "$ref": "#/components/schemas/Course" }
+        }
       },
       "CoursesResponse": {
-        "type": "object", "required": ["message", "courseData"],
-        "properties": { "message": { "type": "string" }, "courseData": { "type": "array", "items": { "$ref": "#/components/schemas/Course" } } }
+        "type": "object",
+        "required": ["message", "courseData"],
+        "properties": {
+          "message": { "type": "string" },
+          "courseData": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Course" }
+          }
+        }
       },
       "Major": {
         "type": "object",
@@ -702,16 +1082,28 @@
           "id": { "type": "integer", "example": 1 },
           "name": { "type": "string", "example": "Computer Science" },
           "type": { "$ref": "#/components/schemas/MajorType" },
-          "describtion": { "type": "string", "nullable": true, "example": "Study of computation and information." }
+          "describtion": {
+            "type": "string",
+            "nullable": true,
+            "example": "Study of computation and information."
+          }
         }
       },
       "MajorCreateRequest": {
         "type": "object",
         "required": ["name", "type"],
         "properties": {
-          "name": { "type": "string", "minLength": 1, "example": "Computer Science" },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Computer Science"
+          },
           "type": { "$ref": "#/components/schemas/MajorType" },
-          "describtion": { "type": "string", "nullable": true, "example": "Study of computation and information." }
+          "describtion": {
+            "type": "string",
+            "nullable": true,
+            "example": "Study of computation and information."
+          }
         }
       },
       "MajorUpdateRequest": {
@@ -719,16 +1111,27 @@
         "minProperties": 1,
         "additionalProperties": false,
         "properties": {
-          "name": { "type": "string", "minLength": 1, "example": "Computer Science and AI" },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "example": "Computer Science and AI"
+          },
           "type": { "$ref": "#/components/schemas/MajorType" },
-          "describtion": { "type": "string", "nullable": true, "example": "Updated description." }
+          "describtion": {
+            "type": "string",
+            "nullable": true,
+            "example": "Updated description."
+          }
         }
       },
       "MajorMutationResponse": {
         "type": "object",
         "required": ["message", "majorData"],
         "properties": {
-          "message": { "type": "string", "example": "Major fetched successfully" },
+          "message": {
+            "type": "string",
+            "example": "Major fetched successfully"
+          },
           "majorData": { "$ref": "#/components/schemas/Major" }
         }
       },
@@ -736,8 +1139,14 @@
         "type": "object",
         "required": ["message", "majorData"],
         "properties": {
-          "message": { "type": "string", "example": "Majors fetched successfully" },
-          "majorData": { "type": "array", "items": { "$ref": "#/components/schemas/Major" } }
+          "message": {
+            "type": "string",
+            "example": "Majors fetched successfully"
+          },
+          "majorData": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Major" }
+          }
         }
       },
       "UserRole": {

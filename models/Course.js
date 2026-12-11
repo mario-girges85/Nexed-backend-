@@ -24,6 +24,19 @@ const Course = sequelize.define("Course", {
     type: DataTypes.INTEGER,
     allowNull: false,
   },
+  course_code: {
+    type: DataTypes.STRING,
+    allowNull: false,
+    unique: true,
+  },
+  doctorId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    references: {
+      model: "Users", // use the actual table name
+      key: "id",
+    },
+  },
 });
 
 module.exports = Course;
