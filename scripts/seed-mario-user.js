@@ -13,6 +13,7 @@ const SEED_USER = {
   birth_month: 10,
   birth_year: 2005,
   gender: "male",
+  role: "admin",
 };
 
 async function seedMarioUser() {
@@ -21,7 +22,9 @@ async function seedMarioUser() {
     throw new Error("Set SEED_USER_PASSWORD before running the user seed.");
   }
 
-  const existingUser = await User.findOne({ where: { email: SEED_USER.email } });
+  const existingUser = await User.findOne({
+    where: { email: SEED_USER.email },
+  });
   if (existingUser) {
     return { created: false, user: existingUser };
   }
